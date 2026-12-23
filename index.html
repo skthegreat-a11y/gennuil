@@ -1,0 +1,884 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENNUIL - The Internet Directory</title>
+
+<!-- Embedded purple G favicon: no external image required -->
+<link rel="icon" type="image/svg+xml"
+href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='18' fill='white'/%3E%3Ctext x='64' y='100' font-family='Georgia,serif' font-size='110' font-weight='bold' text-anchor='middle' fill='%236b3294'%3EG%3C/text%3E%3C/svg%3E">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #fff;
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+}
+
+a { color: #0000cc; cursor: pointer; }
+a:visited { color: #551a8b; }
+
+.topbar {
+    background: #eee;
+    border-bottom: 1px solid #aaa;
+    padding: 6px 4%;
+    font-size: 12px;
+}
+
+.topbar a { margin-right: 13px; }
+
+.header {
+    text-align: center;
+    padding: 18px 10px 8px;
+}
+
+.logo {
+    color: #6b3294;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 55px;
+    letter-spacing: -3px;
+}
+
+.tagline {
+    color: #555;
+    font-size: 12px;
+}
+
+.search-area {
+    text-align: center;
+    padding: 18px 10px;
+    background: #f7f7f7;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+}
+
+.search-area input {
+    width: min(460px, 68%);
+    height: 29px;
+    padding: 5px;
+    border: 1px solid #888;
+    font-size: 14px;
+}
+
+button {
+    padding: 5px 10px;
+    border: 1px solid #888;
+    background: #eee;
+    cursor: pointer;
+}
+
+button:hover { background: #ddd; }
+
+.search-links { margin-top: 12px; }
+
+.search-links a {
+    margin: 0 8px;
+    font-weight: bold;
+}
+
+.search-links a.active {
+    color: #6b3294;
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 1150px;
+    width: 94%;
+    margin: 15px auto;
+}
+
+.section-title {
+    background: #eee;
+    border-top: 1px solid #999;
+    border-bottom: 1px solid #999;
+    color: #6b3294;
+    font-weight: bold;
+    padding: 6px;
+    margin-bottom: 10px;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+    gap: 18px;
+}
+
+.column { min-width: 0; }
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 8px 10px 18px;
+}
+
+.category h3 {
+    color: #6b3294;
+    margin: 5px 0 8px;
+    font-size: 15px;
+}
+
+.category a {
+    display: block;
+    margin: 6px 0;
+}
+
+.news-item {
+    padding: 9px 5px;
+    border-bottom: 1px solid #ddd;
+}
+
+.news-item a {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.news-meta {
+    color: #777;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.news-description {
+    margin-top: 5px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.side-link {
+    padding: 9px 5px;
+    border-bottom: 1px dotted #aaa;
+}
+
+.side-link a { font-weight: bold; }
+
+.popular {
+    line-height: 2.3;
+    padding: 8px;
+}
+
+.results {
+    display: none;
+    padding: 8px 0;
+}
+
+.result {
+    margin: 18px 5px;
+    max-width: 760px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.result-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.result-url {
+    color: #008000;
+    font-size: 12px;
+}
+
+.result-description {
+    color: #333;
+    margin-top: 4px;
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 15px 5px;
+}
+
+.image-result {
+    min-width: 0;
+    text-align: center;
+}
+
+.image-result img {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    border: 1px solid #ccc;
+    background: #eee;
+}
+
+.image-result a {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 5px;
+}
+
+.video-result,
+.game-result {
+    max-width: 760px;
+    padding: 12px 5px;
+    border-bottom: 1px solid #ddd;
+    line-height: 1.5;
+}
+
+.video-result img {
+    width: 180px;
+    max-width: 100%;
+    height: 105px;
+    object-fit: cover;
+    border: 1px solid #ccc;
+    margin: 5px 0;
+    background: #eee;
+}
+
+.video-result a,
+.game-result a {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.result-meta {
+    color: #777;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.game-result {
+    background: #fafafa;
+    margin: 8px 0;
+    padding: 12px;
+}
+
+.game-label {
+    color: #6b3294;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.status {
+    padding: 12px 5px;
+    color: #555;
+}
+
+.error { color: #b00000; }
+
+.footer {
+    margin-top: 35px;
+    padding: 18px;
+    border-top: 1px solid #ccc;
+    background: #f8f8f8;
+    text-align: center;
+    color: #666;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+#modeText {
+    font-size: 11px;
+    color: #666;
+}
+
+#searchButton:disabled { opacity: .6; }
+
+@media(max-width:700px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .category-grid { grid-template-columns: repeat(2, 1fr); }
+    .image-grid { grid-template-columns: repeat(2, 1fr); }
+    .logo { font-size: 43px; }
+}
+
+@media(min-width:701px) and (max-width:900px) {
+    .image-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <a href="#" id="topHome">GENNUIL Home</a>
+    <a href="#" data-mode="news">News</a>
+    <a href="#" data-mode="images">Images</a>
+    <a href="#" data-mode="videos">Videos</a>
+    <span style="float:right">An IC Productions Project</span>
+</div>
+
+<header class="header">
+    <div class="logo">GENNUIL</div>
+    <div class="tagline">The Internet Search Directory</div>
+    <div class="tagline">Discover the World Wide Web</div>
+</header>
+
+<div class="search-area">
+    <form id="searchForm">
+        <input id="searchInput" type="search"
+               placeholder="Search the Internet..."
+               autocomplete="off" required>
+        <button type="submit" id="searchButton">Search</button>
+    </form>
+
+    <div class="search-links">
+        <a href="#" data-mode="web" class="active">Web</a> |
+        <a href="#" data-mode="images">Images</a> |
+        <a href="#" data-mode="news">News</a> |
+        <a href="#" data-mode="videos">Videos</a> |
+        <a href="#" data-mode="games">Games</a>
+    </div>
+
+    <p id="modeText">Currently searching: Web</p>
+</div>
+
+<main class="container">
+
+<div id="homepage">
+<div class="main-grid">
+
+<div class="column">
+
+    <div class="section-title">Explore the Internet</div>
+
+    <div class="category-grid">
+
+        <div class="category">
+            <h3>Computers</h3>
+            <a href="https://www.microsoft.com">Microsoft</a>
+            <a href="https://www.apple.com">Apple</a>
+            <a href="https://www.mozilla.org">Mozilla</a>
+            <a href="https://www.wikipedia.org">Wikipedia</a>
+            <a href="https://www.intel.com">Intel</a>
+        </div>
+
+        <div class="category">
+            <h3>Entertainment</h3>
+            <a href="https://www.youtube.com">YouTube</a>
+            <a href="https://www.imdb.com">IMDb</a>
+            <a href="https://www.spotify.com">Spotify</a>
+            <a href="https://www.twitch.tv">Twitch</a>
+            <a href="https://www.netflix.com">Netflix</a>
+        </div>
+
+        <div class="category">
+            <h3>Education</h3>
+            <a href="https://www.khanacademy.org">Khan Academy</a>
+            <a href="https://www.coursera.org">Coursera</a>
+            <a href="https://www.edx.org">edX</a>
+            <a href="https://www.britannica.com">Britannica</a>
+        </div>
+
+        <div class="category">
+            <h3>Business</h3>
+            <a href="https://www.amazon.com">Amazon</a>
+            <a href="https://www.ebay.com">eBay</a>
+            <a href="https://www.linkedin.com">LinkedIn</a>
+            <a href="https://www.shopify.com">Shopify</a>
+        </div>
+
+        <div class="category">
+            <h3>Science</h3>
+            <a href="https://www.nasa.gov">NASA</a>
+            <a href="https://www.nature.com">Nature</a>
+            <a href="https://www.science.org">Science</a>
+            <a href="https://www.noaa.gov">NOAA</a>
+        </div>
+
+        <div class="category">
+            <h3>Sports</h3>
+            <a href="https://www.espn.com">ESPN</a>
+            <a href="https://www.fifa.com">FIFA</a>
+            <a href="https://www.icc-cricket.com">ICC Cricket</a>
+            <a href="https://olympics.com">Olympics</a>
+        </div>
+
+    </div>
+
+    <div class="section-title">Latest News Around the World</div>
+
+    <div id="homeNews">
+        <div class="status">Loading the latest headlines...</div>
+    </div>
+
+    <p style="padding:5px">
+        <a href="#" id="allNews">See more news &raquo;</a>
+    </p>
+
+</div>
+
+<aside class="column">
+
+    <div class="section-title">GENNUIL Services</div>
+
+    <div class="side-link">
+        <a href="#" data-mode="web">Web Search</a>
+        <div>Search websites worldwide.</div>
+    </div>
+
+    <div class="side-link">
+        <a href="#" data-mode="images">Image Search</a>
+        <div>Discover pictures and photographs.</div>
+    </div>
+
+    <div class="side-link">
+        <a href="#" data-mode="news">News Search</a>
+        <div>Read news from around the world.</div>
+    </div>
+
+    <div class="side-link">
+        <a href="#" data-mode="videos">Video Search</a>
+        <div>Find videos on the Internet.</div>
+    </div>
+
+    <div class="side-link">
+        <a href="#" data-mode="games">Games Search</a>
+        <div>Find online games.</div>
+    </div>
+
+    <div class="section-title">Popular Websites</div>
+
+    <div class="popular">
+        <a href="https://www.google.com">Google</a><br>
+        <a href="https://www.yahoo.com">Yahoo</a><br>
+        <a href="https://www.bing.com">Bing</a><br>
+        <a href="https://www.wikipedia.org">Wikipedia</a><br>
+        <a href="https://www.youtube.com">YouTube</a><br>
+        <a href="https://www.reddit.com">Reddit</a><br>
+        <a href="https://www.github.com">GitHub</a>
+    </div>
+
+    <div class="section-title">About GENNUIL</div>
+    <div style="padding:8px;line-height:1.6">
+        GENNUIL is an Internet search project developed by IC Productions.
+        <p><b>Version:</b> 3.4</p>
+        <p><b>Search:</b> Live API</p>
+    </div>
+
+</aside>
+</div>
+</div>
+
+<div id="searchPage" class="results">
+    <div class="section-title" id="resultHeading">Search Results</div>
+    <div id="resultInfo"></div>
+    <div id="resultList"></div>
+    <p><a href="#" id="returnHome">Return to GENNUIL homepage</a></p>
+</div>
+
+</main>
+
+<footer class="footer">
+    <a href="#" id="footerHome">Home</a> |
+    <a href="#" data-mode="news">News</a> |
+    <a href="#" data-mode="images">Images</a> |
+    <a href="https://ic-productions.com">IC Productions</a>
+
+    <p>GENNUIL © 1997-2026</p>
+    <p>Organizing the Internet, one search at a time.</p>
+</footer>
+
+<script>
+const API = "/api/search";
+
+let currentMode = "web";
+let activeRequest = null;
+
+const $ = id => document.getElementById(id);
+
+function setMode(mode) {
+    currentMode = mode;
+
+    $("modeText").textContent =
+        "Currently searching: " +
+        mode.charAt(0).toUpperCase() + mode.slice(1);
+
+    document.querySelectorAll("[data-mode]").forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.mode === mode
+        );
+    });
+
+    $("searchInput").focus();
+}
+
+document.querySelectorAll("[data-mode]").forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+
+        const mode = link.dataset.mode;
+        setMode(mode);
+
+        if ($("searchPage").style.display === "block" &&
+            $("searchInput").value.trim()) {
+            search($("searchInput").value);
+        }
+    });
+});
+
+function showHome() {
+    if (activeRequest) activeRequest.abort();
+
+    $("homepage").style.display = "block";
+    $("searchPage").style.display = "none";
+    $("searchInput").value = "";
+    $("searchButton").disabled = false;
+    $("searchButton").textContent = "Search";
+    $("searchInput").focus();
+}
+
+["topHome", "footerHome", "returnHome"].forEach(id => {
+    $(id).onclick = event => {
+        event.preventDefault();
+        showHome();
+    };
+});
+
+function safeURL(value) {
+    try {
+        const url = new URL(value);
+        if (url.protocol === "http:" || url.protocol === "https:") {
+            return url.href;
+        }
+    } catch {}
+    return null;
+}
+
+function createLink(title, url) {
+    const link = document.createElement("a");
+    const safe = safeURL(url);
+
+    link.textContent = title || "Untitled";
+    link.href = safe || "#";
+
+    if (safe) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+    } else {
+        link.removeAttribute("href");
+    }
+
+    return link;
+}
+
+function createNewsItem(item) {
+    const article = document.createElement("div");
+    article.className = "news-item";
+
+    article.appendChild(createLink(item.title, item.url));
+
+    const meta = document.createElement("div");
+    meta.className = "news-meta";
+
+    meta.textContent = [
+        item.source,
+        item.published || item.date
+    ].filter(Boolean).join(" | ");
+
+    article.appendChild(meta);
+
+    if (item.description) {
+        const desc = document.createElement("div");
+        desc.className = "news-description";
+        desc.textContent = item.description;
+        article.appendChild(desc);
+    }
+
+    return article;
+}
+
+async function fetchData(query, mode, limit = 15, signal) {
+    const params = new URLSearchParams({
+        q: query,
+        mode,
+        limit: String(limit)
+    });
+
+    const response = await fetch(API + "?" + params.toString(), {
+        signal
+    });
+
+    if (!response.ok) {
+        let message = "Search service unavailable.";
+
+        try {
+            const data = await response.json();
+            message = data.error || data.detail || message;
+        } catch {}
+
+        throw new Error(message);
+    }
+
+    return response.json();
+}
+
+async function loadHomeNews() {
+    const box = $("homeNews");
+
+    try {
+        const data = await fetchData("latest world news", "news", 10);
+
+        box.replaceChildren();
+
+        if (!data.results || !data.results.length) {
+            box.textContent = "No news headlines available right now.";
+            return;
+        }
+
+        data.results.forEach(item => {
+            box.appendChild(createNewsItem(item));
+        });
+
+    } catch {
+        box.textContent =
+            "News could not be loaded. Check that GENNUIL is running.";
+    }
+}
+
+$("allNews").onclick = event => {
+    event.preventDefault();
+    setMode("news");
+    $("searchInput").value = "latest world news";
+    search("latest world news");
+};
+
+function createWebResult(item) {
+    const result = document.createElement("div");
+    result.className = "result";
+
+    const title = createLink(item.title, item.url);
+    title.className = "result-title";
+    result.appendChild(title);
+
+    const source = document.createElement("div");
+    source.className = "result-url";
+    source.textContent = item.source || item.url || "";
+    result.appendChild(source);
+
+    if (item.description) {
+        const desc = document.createElement("div");
+        desc.className = "result-description";
+        desc.textContent = item.description;
+        result.appendChild(desc);
+    }
+
+    return result;
+}
+
+function createImageResult(item) {
+    const card = document.createElement("div");
+    card.className = "image-result";
+
+    const destination = safeURL(item.url);
+    const imageURL = safeURL(item.image) || safeURL(item.thumbnail);
+
+    if (imageURL) {
+        const image = document.createElement("img");
+        image.src = imageURL;
+        image.alt = item.title || "Search image";
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+
+        if (destination) {
+            const link = createLink("", destination);
+            link.appendChild(image);
+            card.appendChild(link);
+        } else {
+            card.appendChild(image);
+        }
+    }
+
+    if (destination) {
+        card.appendChild(createLink(item.title, destination));
+    } else {
+        const label = document.createElement("div");
+        label.textContent = item.title || "Image";
+        card.appendChild(label);
+    }
+
+    return card;
+}
+
+function createVideoResult(item) {
+    const card = document.createElement("div");
+    card.className = "video-result";
+
+    const title = createLink(item.title, item.url);
+    card.appendChild(title);
+
+    const thumbnailURL = safeURL(item.thumbnail);
+
+    if (thumbnailURL) {
+        const image = document.createElement("img");
+        image.src = thumbnailURL;
+        image.alt = item.title || "Video thumbnail";
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+
+        const link = createLink("", item.url);
+        link.appendChild(image);
+        card.appendChild(link);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "result-meta";
+
+    meta.textContent = [
+        item.publisher,
+        item.duration,
+        item.published
+    ].filter(Boolean).join(" | ");
+
+    card.appendChild(meta);
+
+    if (item.description) {
+        const desc = document.createElement("div");
+        desc.className = "result-description";
+        desc.textContent = item.description;
+        card.appendChild(desc);
+    }
+
+    return card;
+}
+
+function createGameResult(item) {
+    const card = document.createElement("div");
+    card.className = "game-result";
+
+    const label = document.createElement("div");
+    label.className = "game-label";
+    label.textContent = item.category || "BROWSER GAME";
+
+    card.appendChild(label);
+    card.appendChild(createLink(item.title, item.play_url || item.url));
+
+    if (item.description) {
+        const desc = document.createElement("div");
+        desc.className = "result-description";
+        desc.textContent = item.description;
+        card.appendChild(desc);
+    }
+
+    const source = document.createElement("div");
+    source.className = "result-meta";
+    source.textContent = item.source || item.url || "";
+    card.appendChild(source);
+
+    return card;
+}
+
+async function search(query) {
+    query = query.trim();
+    if (!query) return;
+
+    if (activeRequest) activeRequest.abort();
+
+    const controller = new AbortController();
+    activeRequest = controller;
+
+    $("homepage").style.display = "none";
+    $("searchPage").style.display = "block";
+
+    const requestedMode = currentMode;
+
+    $("resultHeading").textContent =
+        "GENNUIL " + requestedMode.toUpperCase() +
+        " SEARCH: " + query;
+
+    $("resultInfo").textContent = "Searching the Internet...";
+    $("resultList").replaceChildren();
+
+    const loading = document.createElement("p");
+    loading.className = "status";
+    loading.textContent = "Please wait while GENNUIL searches...";
+    $("resultList").appendChild(loading);
+
+    $("searchButton").disabled = true;
+    $("searchButton").textContent = "Searching...";
+
+    try {
+        const data = await fetchData(
+            query, requestedMode, 20, controller.signal
+        );
+
+        if (controller.signal.aborted) return;
+
+        $("resultList").replaceChildren();
+
+        $("resultInfo").textContent =
+            data.total + " results found for \"" + data.query +
+            "\" (" + (data.search_time ?? "?") + " seconds)";
+
+        if (!data.results || !data.results.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "No results found. Try another search.";
+            $("resultList").appendChild(empty);
+            return;
+        }
+
+        if (requestedMode === "images") {
+            const grid = document.createElement("div");
+            grid.className = "image-grid";
+
+            data.results.forEach(item => {
+                grid.appendChild(createImageResult(item));
+            });
+
+            $("resultList").appendChild(grid);
+
+        } else {
+            data.results.forEach(item => {
+                let element;
+
+                if (requestedMode === "news") {
+                    element = createNewsItem(item);
+                } else if (requestedMode === "videos") {
+                    element = createVideoResult(item);
+                } else if (requestedMode === "games") {
+                    element = createGameResult(item);
+                } else {
+                    element = createWebResult(item);
+                }
+
+                $("resultList").appendChild(element);
+            });
+        }
+
+    } catch (error) {
+        if (error.name === "AbortError") return;
+
+        $("resultList").replaceChildren();
+
+        const message = document.createElement("p");
+        message.className = "status error";
+        message.textContent =
+            "GENNUIL search failed: " + error.message;
+
+        $("resultList").appendChild(message);
+
+        const help = document.createElement("p");
+        help.textContent =
+            "Check the Python server and Internet connection.";
+
+        $("resultList").appendChild(help);
+
+    } finally {
+        if (activeRequest === controller) {
+            activeRequest = null;
+            $("searchButton").disabled = false;
+            $("searchButton").textContent = "Search";
+        }
+    }
+}
+
+$("searchForm").addEventListener("submit", event => {
+    event.preventDefault();
+    search($("searchInput").value);
+});
+
+loadHomeNews();
+</script>
+
+</body>
+</html>
